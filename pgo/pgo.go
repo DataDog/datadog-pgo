@@ -189,6 +189,11 @@ const usePGOEndpoint = true
 // SearchDownloadMerge queries the profiles, downloads them and merges them into a single profile.
 func SearchDownloadMerge(ctx context.Context, log *slog.Logger, client *Client, queries []SearchQuery) (*MergedProfile, error) {
 	if usePGOEndpoint {
+		for _, query := range queries {
+			if query.Limit > 30 {
+				return searchDownloadMerge(ctx, log, client, queries)
+			}
+		}
 		return searchDownloadMergePGOEndpoint(ctx, log, client, queries)
 	}
 	return searchDownloadMerge(ctx, log, client, queries)
